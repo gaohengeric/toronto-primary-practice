@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toronto Primary School Practice - Grades 1-6</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 15px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header {
+            text-align: center; padding: 15px; background: white;
+            border-radius: 20px; margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 { color: #4a4a4a; font-size: 1.8em; margin-bottom: 5px; }
+        .subtitle { color: #888; font-size: 0.85em; }
+        .badge-container { margin-top: 10px; }
+        .badge {
+            display: inline-block; padding: 5px 12px; border-radius: 15px;
+            font-size: 0.8em; margin: 3px; font-weight: bold;
+        }
+        .badge-grade { background: #e3f2fd; color: #1565c0; }
+        .badge-semester { background: #fff3cd; color: #856404; }
+        .badge-subject { background: #d4edda; color: #155724; }
+        
+        /* Selector Section */
+        .selector-section {
+            background: white; border-radius: 20px; padding: 20px;
+            margin-bottom: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .selector-title { font-size: 1.1em; color: #333; margin-bottom: 12px; }
+        .selector-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 8px; margin-bottom: 15px;
+        }
+        .selector-btn {
+            padding: 12px 8px; font-size: 0.95em; border: 3px solid transparent;
+            border-radius: 12px; cursor: pointer; font-family: inherit;
+            background: #f5f5f5; transition: all 0.2s;
+        }
+        .selector-btn:hover { transform: translateY(-2px); background: #e8e8e8; }
+        .selector-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        /* Subject Grid */
+        .subject-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px; margin-bottom: 15px;
+        }
+        .subject-btn {
+            padding: 20px 15px; font-size: 1em; border: none;
+            border-radius: 15px; cursor: pointer; font-family: inherit;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex; flex-direction: column; align-items: center;
+            transition: transform 0.2s;
+        }
+        .subject-btn:hover { transform: translateY(-3px); }
+        .subject-icon { font-size: 2.5em; margin-bottom: 8px; }
+        .subject-name { font-weight: bold; }
+        .btn-math { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .btn-reading { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .btn-vocabulary { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .btn-spelling { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; }
+        .btn-grammar { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); color: white; }
+        .btn-science { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333; }
+        
+        /* Panel */
+        .panel {
+            background: white; border-radius: 20px; padding: 20px;
+            margin-bottom: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+        .panel.active { display: block; }
+        
+        /* Topic Grid */
+        .topic-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px; margin: 15px 0;
+        }
+        .topic-btn {
+            padding: 15px; border: 3px solid #ddd; border-radius: 12px;
+            background: white; cursor: pointer; font-family: inherit; font-size: 0.95em;
+            display: flex; align-items: center; gap: 10px;
+            transition: all 0.2s;
+        }
+        .topic-btn:hover { border-color: #667eea; background: #f8f8ff; }
+        .topic-btn.selected { border-color: #667eea; background: #667eea; color: white; }
+        .topic-icon { font-size: 1.8em; }
+        
+        /* Question Area */
+        .question-area {
+            background: #f8f9fa; border-radius: 15px; padding: 25px;
+            text-align: center; margin: 15px 0;
+        }
+        .question-text { font-size: 1.8em; color: #333; margin-bottom: 15px; line-height: 1.4; }
+        .visual-aid { font-size: 1.3em; margin: 12px 0; line-height: 1.8; }
+        .answer-input {
+            font-size: 1.5em; padding: 12px 20px; border: 3px solid #ddd;
+            border-radius: 12px; text-align: center; width: 200px;
+            font-family: inherit; max-width: 100%;
+        }
+        .answer-input:focus { outline: none; border-color: #667eea; }
+        .answer-textarea {
+            width: 100%; min-height: 100px; padding: 15px;
+            border: 3px solid #ddd; border-radius: 12px;
+            font-size: 1em; font-family: inherit; resize: vertical;
+        }
+        .answer-textarea:focus { outline: none; border-color: #667eea; }
+        
+        /* Buttons */
+        .btn-group {
+            display: flex; gap: 10px; justify-content: center;
+            flex-wrap: wrap; margin-top: 15px;
+        }
+        .action-btn {
+            padding: 12px 25px; font-size: 1em; border: none;
+            border-radius: 12px; cursor: pointer; font-family: inherit;
+            transition: transform 0.2s;
+        }
+        .action-btn:hover { transform: translateY(-2px); }
+        .btn-next { background: #28a745; color: white; }
+        .btn-back { background: #6c757d; color: white; }
+        .btn-hint { background: #ffc107; color: #333; }
+        .btn-check { background: #17a2b8; color: white; }
+        
+        /* Feedback */
+        .feedback {
+            padding: 15px; border-radius: 12px; margin: 15px 0; display: none;
+        }
+        .feedback.correct { background: #d4edda; border: 3px solid #28a745; display: block; }
+        .feedback.incorrect { background: #f8d7da; border: 3px solid #dc3545; display: block; }
+        .feedback-icon { font-size: 1.5em; margin-bottom: 8px; }
+        .explanation {
+            background: #fff3cd; border-left: 5px solid #ffc107;
+            padding: 12px; margin-top: 12px; border-radius: 0 10px 10px 0;
+            text-align: left; font-size: 0.95em;
+        }
+        
+        /* Progress */
+        .progress-bar {
+            background: #e9ecef; border-radius: 10px; height: 18px;
+            margin: 12px 0; overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%; border-radius: 10px; transition: width 0.5s ease;
+        }
+        .encouragement { font-size: 1.1em; margin: 12px 0; color: #666; }
+        
+        /* Options for multiple choice */
+        .options-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px; margin: 15px 0;
+        }
+        .option-btn {
+            padding: 15px; border: 3px solid #ddd; border-radius: 12px;
+            background: white; cursor: pointer; font-family: inherit;
+            font-size: 1em; transition: all 0.2s;
+        }
+        .option-btn:hover { border-color: #667eea; background: #f0f0ff; }
+        .option-btn.selected { border-color: #667eea; background: #667eea; color: white; }
+        .option-btn.correct { border-color: #28a745; background: #d4edda; }
+        .option-btn.incorrect { border-color: #dc3545; background: #f8d7da; }
+        
+        /* Stats */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px; margin: 15px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px; border-radius: 12px; text-align: center;
+        }
+        .stat-number { font-size: 1.8em; font-weight: bold; color: #667eea; }
+        .stat-label { color: #666; font-size: 0.85em; }
+        
+        /* Summary */
+        .summary-list { margin: 15px 0; max-height: 400px; overflow-y: auto; }
+        .summary-item {
+            display: flex; align-items: center; padding: 12px;
+            margin: 8px 0; border-radius: 10px; background: #f8f9fa;
+            font-size: 0.9em;
+        }
+        .summary-item.correct { border-left: 5px solid #28a745; }
+        .summary-item.incorrect { border-left: 5px solid #dc3545; }
+        .summary-icon { font-size: 1.2em; margin-right: 12px; }
+        .summary-question { flex: 1; }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .question-text { font-size: 1.4em; }
+            .answer-input { font-size: 1.2em; width: 150px; }
+            .subject-icon { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Toronto Primary Practice</h1>
+            <p class="subtitle">Ontario Curriculum - Grades 1-6</p>
+            <div class="badge-container">
+                <span class="badge badge-grade" id="grade-badge">Grade 2</span>
+                <span class="badge badge-semester" id="semester-badge">Semester 1</span>
+                <span class="badge badge-subject" id="subject-badge">Math</span>
+            </div>
+        </header>
+
+        <!-- Grade Selector -->
+        <div class="selector-section">
+            <div class="selector-title">Select Grade:</div>
+            <div class="selector-grid" id="grade-selector"></div>
+            <div class="selector-title">Select Semester:</div>
+            <div class="selector-grid" id="semester-selector"></div>
+        </div>
+
+        <!-- Subject Selection -->
+        <div class="selector-section" id="subject-section">
+            <div class="selector-title">Choose a Subject:</div>
+            <div class="subject-grid" id="subject-grid"></div>
+        </div>
+
+        <!-- Topic Panel -->
+        <div class="panel" id="topic-panel">
+            <h2 id="topic-title">Choose a Topic</h2>
+            <div class="topic-grid" id="topic-grid"></div>
+            <div class="btn-group">
+                <button class="action-btn btn-back" onclick="showSubjectSelection()">Back to Subjects</button>
+            </div>
+        </div>
+
+        <!-- Practice Panel -->
+        <div class="panel" id="practice-panel">
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+            <p id="progress-text">Question 0 of 10</p>
+            <div class="question-area">
+                <div class="encouragement" id="encouragement"></div>
+                <div class="question-text" id="question-text"></div>
+                <div class="visual-aid" id="visual-aid"></div>
+                <div id="answer-area"></div>
+                <div id="options-area"></div>
+                <div class="btn-group" id="action-buttons">
+                    <button class="action-btn btn-hint" onclick="showHint()">Hint</button>
+                    <button class="action-btn btn-next" onclick="submitAndNext()" id="submit-btn">Submit</button>
+                </div>
+            </div>
+            <div class="feedback" id="feedback">
+                <div class="feedback-icon" id="feedback-icon"></div>
+                <div id="feedback-text"></div>
+                <div class="explanation" id="explanation" style="display:none;">
+                    <strong>Explanation:</strong>
+                    <div id="explanation-text"></div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="action-btn btn-back" onclick="backToTopics()">Back to Topics</button>
+            </div>
+        </div>
+
+        <!-- Summary Panel -->
+        <div class="panel" id="summary-panel">
+            <div class="question-area">
+                <h2>Practice Complete!</h2>
+                <p style="font-size:1.3em;" id="summary-score"></p>
+            </div>
+            <h3>Your Answers:</h3>
+            <div class="summary-list" id="summary-list"></div>
+            <div class="btn-group">
+                <button class="action-btn btn-next" onclick="retryMistakes()" id="retry-btn">Retry Mistakes</button>
+                <button class="action-btn btn-back" onclick="backToTopics()">Choose Another Topic</button>
+            </div>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="panel" id="stats-panel">
+            <h2>My Progress</h2>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-number" id="stat-total">0</div><div class="stat-label">Questions</div></div>
+                <div class="stat-card"><div class="stat-number" id="stat-correct">0</div><div class="stat-label">Correct</div></div>
+                <div class="stat-card"><div class="stat-number" id="stat-accuracy">0%</div><div class="stat-label">Accuracy</div></div>
+                <div class="stat-card"><div class="stat-number" id="stat-streak">0</div><div class="stat-label">Streak</div></div>
+            </div>
+            <h3 style="margin-top: 15px;">Progress by Subject</h3>
+            <div id="subject-stats"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CURRICULUM DATA ====================
+        const curriculum = {
+            subjects: {
+                math: { name: 'Math', icon: '🔢', class: 'btn-math' },
+                reading: { name: 'Reading', icon: '📚', class: 'btn-reading' },
+                vocabulary: { name: 'Vocabulary', icon: '📝', class: 'btn-vocabulary' },
+                spelling: { name: 'Spelling', icon: '✏️', class: 'btn-spelling' },
+                grammar: { name: 'Grammar & Writing', icon: '📖', class: 'btn-grammar' },
+                science: { name: 'Science', icon: '🔬', class: 'btn-science' }
+            },
+            
+            // Topics by grade, semester, and subject
+            topics: {
+                1: { // Grade 1
+                    1: { // Semester 1
+                        math: [
+                            { id: 'counting1', icon: '🔢', name: 'Counting 1-50' },
+                            { id: 'numbers1', icon: '🗹', name: 'Number Recognition' },
+                            { id: 'compare1', icon: '⚖️', name: 'Compare Numbers' },
+                            { id: 'shapes1', icon: '🔷', name: '2D Shapes' },
+                            { id: 'patterns1', icon: '🔄', name: 'Patterns' },
+                            { id: 'addition1', icon: '➕', name: 'Addition to 10' }
+                        ],
+                        reading: [
+                            { id: 'letters', icon: '🔤', name: 'Letter Recognition' },
+                            { id: 'sounds', icon: '🔊', name: 'Letter Sounds' },
+                            { id: 'sight', icon: '👁️', name: 'Sight Words' },
+                            { id: 'rhyming', icon: '🎵', name: 'Rhyming Words' },
+                            { id: 'blends', icon: '🔤', name: 'Consonant Blends' }
+                        ],
+                        vocabulary: [
+                            { id: 'colors', icon: '🎨', name: 'Colors' },
+                            { id: 'shapes_vocab', icon: '🔷', name: 'Shapes' },
+                            { id: 'animals', icon: '🐾', name: 'Animals' },
+                            { id: 'family', icon: '👨‍👩‍👧', name: 'Family' },
+                            { id: 'body', icon: '🧍', name: 'Body Parts' }
+                        ],
+                        spelling: [
+                            { id: 'cvc', icon: '🔤', name: 'CVC Words' },
+                            { id: 'sight_spell', icon: '👁️', name: 'Sight Words' },
+                            { id: 'word_families', icon: '👨‍👩‍👧', name: 'Word Families' }
+                        ],
+                        grammar: [
+                            { id: 'sentences1', icon: '📝', name: 'Simple Sentences' },
+                            { id: 'capitals', icon: '⬆️', name: 'Capital Letters' },
+                            { id: 'punctuation1', icon: '❓', name: 'End Punctuation' },
+                            { id: 'nouns1', icon: '📦', name: 'Nouns' }
+                        ],
+                        science: [
+                            { id: 'seasons', icon: '🍂', name: 'Seasons' },
+                            { id: 'weather', icon: '🌤️', name: 'Weather' },
+                            { id: 'living', icon: '🌱', name: 'Living Things' },
+                            { id: 'senses', icon: '👁️', name: 'Five Senses' }
+                        ]
+                    },
+                    2: { // Semester 2
+                        math: [
+                            { id: 'counting2', icon: '🔢', name: 'Counting 1-100' },
+                            { id: 'placevalue1', icon: '🎯', name: 'Place Value' },
+                            { id: 'addition2', icon: '➕', name: 'Addition to 20' },
+                            { id: 'subtraction1', icon: '➖', name: 'Subtraction' },
+                            { id: 'time1', icon: '🕐', name: 'Time' },
+                            { id: 'money1', icon: '💰', name: 'Money (Canadian)' }
+                        ],
+                        reading: [
+                            { id: 'comprehension1', icon: '📖', name: 'Reading Comprehension' },
+                            { id: 'main_idea', icon: '💡', name: 'Main Idea' },
+                            { id: 'sequencing', icon: '📊', name: 'Sequencing' },
+                            { id: 'predicting', icon: '🔮', name: 'Predicting' }
+                        ],
+                        vocabulary: [
+                            { id: 'opposites', icon: '↔️', name: 'Opposites' },
+                            { id: 'actions', icon: '🏃', name: 'Action Words' },
+                            { id: 'places', icon: '🏠', name: 'Places' },
+                            { id: 'food', icon: '🍎', name: 'Food' }
+                        ],
+                        spelling: [
+                            { id: 'blends_spell', icon: '🔤', name: 'Blends' },
+                            { id: 'digraphs', icon: '🔤', name: 'Digraphs' },
+                            { id: 'long_vowels', icon: '🔊', name: 'Long Vowels' }
+                        ],
+                        grammar: [
+                            { id: 'verbs1', icon: '🏃', name: 'Verbs' },
+                            { id: 'adjectives1', icon: '🌈', name: 'Adjectives' },
+                            { id: 'plurals', icon: '📦', name: 'Plurals' },
+                            { id: 'sentences2', icon: '📝', name: 'Sentence Building' }
+                        ],
+                        science: [
+                            { id: 'plants', icon: '🌿', name: 'Plants' },
+                            { id: 'animals_science', icon: '🦁', name: 'Animals' },
+                            { id: 'materials', icon: '🧱', name: 'Materials' },
+                            { id: 'movement', icon: '🏃', name: 'Movement' }
+                        ]
+                    }
+                },
+                2: { // Grade 2
+                    1: {
+                        math: [
+                            { id: 'counting_g2', icon: '🔢', name: 'Counting (1-100)' },
+                            { id: 'placevalue_g2', icon: '🎯', name: 'Place Value' },
+                            { id: 'compare_g2', icon: '⚖️', name: 'Compare Numbers' },
+                            { id: 'addition_g2', icon: '➕', name: 'Addition' },
+                            { id: 'subtraction_g2', icon: '➖', name: 'Subtraction' },
+                            { id: 'shapes_g2', icon: '🔷', name: '2D Shapes' },
+                            { id: 'time_g2', icon: '🕐', name: 'Time' },
+                            { id: 'patterns_g2', icon: '🔄', name: 'Patterns' }
+                        ],
+                        reading: [
+                            { id: 'fluency_g2', icon: '📖', name: 'Reading Fluency' },
+                            { id: 'comprehension_g2', icon: '🧠', name: 'Comprehension' },
+                            { id: 'phonics_g2', icon: '🔊', name: 'Phonics' },
+                            { id: 'sight_g2', icon: '👁️', name: 'Sight Words' }
+                        ],
+                        vocabulary: [
+                            { id: 'synonyms_g2', icon: '🔗', name: 'Synonyms' },
+                            { id: 'antonyms_g2', icon: '↔️', name: 'Antonyms' },
+                            { id: 'compound_g2', icon: '📦', name: 'Compound Words' },
+                            { id: 'prefixes_g2', icon: '🔤', name: 'Prefixes' }
+                        ],
+                        spelling: [
+                            { id: 'vowel_teams', icon: '🔊', name: 'Vowel Teams' },
+                            { id: 'r_controlled', icon: '🔤', name: 'R-Controlled Vowels' },
+                            { id: 'homophones_g2', icon: '🔊', name: 'Homophones' }
+                        ],
+                        grammar: [
+                            { id: 'sentences_g2', icon: '📝', name: 'Sentence Types' },
+                            { id: 'nouns_g2', icon: '📦', name: 'Nouns & Pronouns' },
+                            { id: 'verbs_g2', icon: '🏃', name: 'Verbs' },
+                            { id: 'adjectives_g2', icon: '🌈', name: 'Adjectives' }
+                        ],
+                        science: [
+                            { id: 'habitats', icon: '🌍', name: 'Animal Habitats' },
+                            { id: 'matter', icon: '💧', name: 'States of Matter' },
+                            { id: 'forces', icon: '⚡', name: 'Forces' },
+                            { id: 'water', icon: '💧', name: 'Water Cycle' }
+                        ]
+                    },
+                    2: {
+                        math: [
+                            { id: 'addition2_g2', icon: '➕', name: 'Addition (Advanced)' },
+                            { id: 'subtraction2_g2', icon: '➖', name: 'Subtraction (Advanced)' },
+                            { id: 'multiplication_g2', icon: '✖️', name: 'Multiplication Intro' },
+                            { id: 'division_g2', icon: '➗', name: 'Division Intro' },
+                            { id: 'measurement_g2', icon: '📏', name: 'Measurement' },
+                            { id: 'money_g2', icon: '💰', name: 'Money (Canadian)' },
+                            { id: 'fractions_g2', icon: '🍕', name: 'Fractions' },
+                            { id: 'data_g2', icon: '📊', name: 'Data & Graphs' }
+                        ],
+                        reading: [
+                            { id: 'inference_g2', icon: '🔍', name: 'Making Inferences' },
+                            { id: 'summarizing_g2', icon: '📋', name: 'Summarizing' },
+                            { id: 'characters_g2', icon: '👤', name: 'Character Analysis' },
+                            { id: 'setting_g2', icon: '🏠', name: 'Setting' }
+                        ],
+                        vocabulary: [
+                            { id: 'suffixes_g2', icon: '🔤', name: 'Suffixes' },
+                            { id: 'context_g2', icon: '📖', name: 'Context Clues' },
+                            { id: 'multiple_g2', icon: '🔀', name: 'Multiple Meanings' },
+                            { id: 'categories_g2', icon: '📁', name: 'Categories' }
+                        ],
+                        spelling: [
+                            { id: 'silent_letters', icon: '🤫', name: 'Silent Letters' },
+                            { id: 'irregular_g2', icon: '🔤', name: 'Irregular Words' },
+                            { id: 'contractions_g2', icon: "''", name: 'Contractions' }
+                        ],
+                        grammar: [
+                            { id: 'tenses_g2', icon: '⏰', name: 'Verb Tenses' },
+                            { id: 'punctuation_g2', icon: '❓', name: 'Punctuation' },
+                            { id: 'paragraphs_g2', icon: '📄', name: 'Paragraphs' },
+                            { id: 'writing_g2', icon: '✍️', name: 'Narrative Writing' }
+                        ],
+                        science: [
+                            { id: 'lifecycle', icon: '🔄', name: 'Life Cycles' },
+                            { id: 'energy', icon: '⚡', name: 'Energy' },
+                            { id: 'earth', icon: '🌍', name: 'Earth & Space' },
+                            { id: 'simple_machines', icon: '⚙️', name: 'Simple Machines' }
+                        ]
+                    }
+                },
+                3: { // Grade 3
+                    1: {
+                        math: [
+                            { id: 'placevalue_g3', icon: '🎯', name: 'Place Value to 1000' },
+                            { id: 'addition_g3', icon: '➕', name: 'Addition to 1000' },
+                            { id: 'subtraction_g3', icon: '➖', name: 'Subtraction to 1000' },
+                            { id: 'multiplication_g3', icon: '✖️', name: 'Multiplication Tables' },
+                            { id: 'time_g3', icon: '🕐', name: 'Time' },
+                            { id: 'measurement_g3', icon: '📏', name: 'Measurement' }
+                        ],
+                        reading: [
+                            { id: 'fiction_g3', icon: '📖', name: 'Fiction Texts' },
+                            { id: 'nonfiction_g3', icon: '📰', name: 'Non-Fiction' },
+                            { id: 'mainidea_g3', icon: '💡', name: 'Main Idea & Details' },
+                            { id: 'vocabulary_g3', icon: '📝', name: 'Vocabulary in Context' }
+                        ],
+                        vocabulary: [
+                            { id: 'prefixes_g3', icon: '🔤', name: 'Prefixes & Suffixes' },
+                            { id: 'rootwords_g3', icon: '🌳', name: 'Root Words' },
+                            { id: 'idioms_g3', icon: '🎭', name: 'Idioms' },
+                            { id: 'homophones_g3', icon: '🔊', name: 'Homophones' }
+                        ],
+                        spelling: [
+                            { id: 'syllables_g3', icon: '📊', name: 'Syllables' },
+                            { id: 'patterns_g3', icon: '🔄', name: 'Spelling Patterns' },
+                            { id: 'rules_g3', icon: '📋', name: 'Spelling Rules' }
+                        ],
+                        grammar: [
+                            { id: 'sentences_g3', icon: '📝', name: 'Sentence Structure' },
+                            { id: 'parts_g3', icon: '🔧', name: 'Parts of Speech' },
+                            { id: 'subjects_g3', icon: '👤', name: 'Subject-Verb Agreement' },
+                            { id: 'opinion_g3', icon: '💭', name: 'Opinion Writing' }
+                        ],
+                        science: [
+                            { id: 'plants_g3', icon: '🌿', name: 'Plants & Growth' },
+                            { id: 'soil_g3', icon: '🌍', name: 'Soil & Rocks' },
+                            { id: 'structures_g3', icon: '🏗️', name: 'Structures' },
+                            { id: 'forces_g3', icon: '⚡', name: 'Forces & Motion' }
+                        ]
+                    },
+                    2: {
+                        math: [
+                            { id: 'division_g3', icon: '➗', name: 'Division' },
+                            { id: 'fractions_g3', icon: '🍕', name: 'Fractions' },
+                            { id: 'money_g3', icon: '💰', name: 'Money' },
+                            { id: 'perimeter_g3', icon: '📐', name: 'Perimeter' },
+                            { id: 'data_g3', icon: '📊', name: 'Data Management' },
+                            { id: 'wordproblems_g3', icon: '📖', name: 'Word Problems' }
+                        ],
+                        reading: [
+                            { id: 'compare_g3', icon: '⚖️', name: 'Compare & Contrast' },
+                            { id: 'cause_g3', icon: '🔗', name: 'Cause & Effect' },
+                            { id: 'genre_g3', icon: '📚', name: 'Text Genres' },
+                            { id: 'poetry_g3', icon: '🎭', name: 'Poetry' }
+                        ],
+                        vocabulary: [
+                            { id: 'analogies_g3', icon: '🔗', name: 'Analogies' },
+                            { id: 'reference_g3', icon: '📖', name: 'Reference Materials' },
+                            { id: 'academic_g3', icon: '🎓', name: 'Academic Words' },
+                            { id: 'shades_g3', icon: '🎨', name: 'Shades of Meaning' }
+                        ],
+                        spelling: [
+                            { id: 'irregular_g3', icon: '🔤', name: 'Irregular Spellings' },
+                            { id: 'homographs_g3', icon: '📖', name: 'Homographs' },
+                            { id: 'derivations_g3', icon: '🌳', name: 'Word Derivations' }
+                        ],
+                        grammar: [
+                            { id: 'complex_g3', icon: '📝', name: 'Complex Sentences' },
+                            { id: 'conjunctions_g3', icon: '🔗', name: 'Conjunctions' },
+                            { id: 'informational_g3', icon: '📰', name: 'Informational Writing' },
+                            { id: 'revision_g3', icon: '✏️', name: 'Revision Skills' }
+                        ],
+                        science: [
+                            { id: 'ecosystems_g3', icon: '🌍', name: 'Ecosystems' },
+                            { id: 'sound_g3', icon: '🔊', name: 'Sound' },
+                            { id: 'light_g3', icon: '💡', name: 'Light' },
+                            { id: 'magnets_g3', icon: '🧲', name: 'Magnets' }
+                        ]
+                    }
+                },
+                4: { // Grade 4
+                    1: {
+                        math: [
+                            { id: 'placevalue_g4', icon: '🎯', name: 'Place Value to 10000' },
+                            { id: 'addition_g4', icon: '➕', name: 'Addition to 10000' },
+                            { id: 'subtraction_g4', icon: '➖', name: 'Subtraction to 10000' },
+                            { id: 'multiplication_g4', icon: '✖️', name: 'Multi-Digit Multiplication' },
+                            { id: 'patterns_g4', icon: '🔄', name: 'Number Patterns' },
+                            { id: 'angles_g4', icon: '📐', name: 'Angles' }
+                        ],
+                        reading: [
+                            { id: 'novels_g4', icon: '📖', name: 'Novel Study' },
+                            { id: 'inference_g4', icon: '🔍', name: 'Inference' },
+                            { id: 'theme_g4', icon: '🎭', name: 'Theme' },
+                            { id: 'nonfiction_g4', icon: '📰', name: 'Informational Texts' }
+                        ],
+                        vocabulary: [
+                            { id: 'greek_g4', icon: '🏛️', name: 'Greek Roots' },
+                            { id: 'latin_g4', icon: '🏛️', name: 'Latin Roots' },
+                            { id: 'figurative_g4', icon: '🎨', name: 'Figurative Language' },
+                            { id: 'transition_g4', icon: '🔗', name: 'Transition Words' }
+                        ],
+                        spelling: [
+                            { id: 'double_g4', icon: '🔤', name: 'Double Letters' },
+                            { id: 'suffixes_g4', icon: '🔤', name: 'Suffixes' },
+                            { id: 'ie_ei_g4', icon: '🔤', name: 'ie/ei Words' }
+                        ],
+                        grammar: [
+                            { id: 'clauses_g4', icon: '📝', name: 'Clauses' },
+                            { id: 'perfect_g4', icon: '⏰', name: 'Perfect Tenses' },
+                            { id: 'modifiers_g4', icon: '🔧', name: 'Modifiers' },
+                            { id: 'narrative_g4', icon: '✍️', name: 'Narrative Writing' }
+                        ],
+                        science: [
+                            { id: 'habitats_g4', icon: '🌍', name: 'Habitats & Communities' },
+                            { id: 'rocks_g4', icon: '🪨', name: 'Rocks & Minerals' },
+                            { id: 'light_g4', icon: '💡', name: 'Light & Sound' },
+                            { id: 'pulleys_g4', icon: '⚙️', name: 'Pulleys & Gears' }
+                        ]
+                    },
+                    2: {
+                        math: [
+                            { id: 'division_g4', icon: '➗', name: 'Long Division' },
+                            { id: 'fractions_g4', icon: '🍕', name: 'Fractions' },
+                            { id: 'decimals_g4', icon: '🔢', name: 'Decimals' },
+                            { id: 'area_g4', icon: '📐', name: 'Area' },
+                            { id: 'probability_g4', icon: '🎲', name: 'Probability' },
+                            { id: 'coordinate_g4', icon: '📊', name: 'Coordinate Grid' }
+                        ],
+                        reading: [
+                            { id: 'perspective_g4', icon: '👁️', name: 'Point of View' },
+                            { id: 'text_g4', icon: '📝', name: 'Text Features' },
+                            { id: 'argument_g4', icon: '💭', name: 'Argument Analysis' },
+                            { id: 'drama_g4', icon: '🎭', name: 'Drama' }
+                        ],
+                        vocabulary: [
+                            { id: 'connotation_g4', icon: '💭', name: 'Connotation' },
+                            { id: 'domain_g4', icon: '📚', name: 'Domain-Specific Words' },
+                            { id: 'reference_g4', icon: '📖', name: 'Using References' },
+                            { id: 'similes_g4', icon: '🎨', name: 'Similes & Metaphors' }
+                        ],
+                        spelling: [
+                            { id: 'prefixes_g4', icon: '🔤', name: 'Advanced Prefixes' },
+                            { id: 'greek_spell_g4', icon: '🏛️', name: 'Greek Spellings' },
+                            { id: 'confusing_g4', icon: '❓', name: 'Confusing Words' }
+                        ],
+                        grammar: [
+                            { id: 'progressive_g4', icon: '⏰', name: 'Progressive Tenses' },
+                            { id: 'prepositions_g4', icon: '📍', name: 'Prepositions' },
+                            { id: 'persuasive_g4', icon: '✍️', name: 'Persuasive Writing' },
+                            { id: 'research_g4', icon: '📚', name: 'Research Writing' }
+                        ],
+                        science: [
+                            { id: 'systems_g4', icon: '🫀', name: 'Human Body Systems' },
+                            { id: 'conservation_g4', icon: '🌱', name: 'Conservation' },
+                            { id: 'electricity_g4', icon: '⚡', name: 'Electricity' },
+                            { id: 'space_g4', icon: '🚀', name: 'Space' }
+                        ]
+                    }
+                },
+                5: { // Grade 5
+                    1: {
+                        math: [
+                            { id: 'placevalue_g5', icon: '🎯', name: 'Place Value to 100000' },
+                            { id: 'operations_g5', icon: '➕', name: 'Whole Number Operations' },
+                            { id: 'multiplication_g5', icon: '✖️', name: 'Multiplication' },
+                            { id: 'division_g5', icon: '➗', name: 'Division' },
+                            { id: 'factors_g5', icon: '🔢', name: 'Factors & Multiples' },
+                            { id: '3dshapes_g5', icon: '📦', name: '3D Shapes' }
+                        ],
+                        reading: [
+                            { id: 'complex_g5', icon: '📖', name: 'Complex Texts' },
+                            { id: 'evidence_g5', icon: '🔍', name: 'Text Evidence' },
+                            { id: 'multiple_g5', icon: '📚', name: 'Multiple Sources' },
+                            { id: 'literary_g5', icon: '🎭', name: 'Literary Elements' }
+                        ],
+                        vocabulary: [
+                            { id: 'advanced_g5', icon: '🎓', name: 'Advanced Roots' },
+                            { id: 'metaphor_g5', icon: '🎨', name: 'Metaphors' },
+                            { id: 'personification_g5', icon: '🎭', name: 'Personification' },
+                            { id: 'hyperbole_g5', icon: '😮', name: 'Hyperbole' }
+                        ],
+                        spelling: [
+                            { id: 'suffixes_g5', icon: '🔤', name: 'Advanced Suffixes' },
+                            { id: 'foreign_g5', icon: '🌍', name: 'Foreign Words' },
+                            { id: 'scientific_g5', icon: '🔬', name: 'Scientific Words' }
+                        ],
+                        grammar: [
+                            { id: 'verbals_g5', icon: '📝', name: 'Verbals' },
+                            { id: 'mood_g5', icon: '🎭', name: 'Verb Mood' },
+                            { id: 'voice_g5', icon: '🔊', name: 'Active/Passive Voice' },
+                            { id: 'essay_g5', icon: '✍️', name: 'Essay Writing' }
+                        ],
+                        science: [
+                            { id: 'cells_g5', icon: '🔬', name: 'Cells' },
+                            { id: 'biodiversity_g5', icon: '🦋', name: 'Biodiversity' },
+                            { id: 'matter_g5', icon: '💧', name: 'Properties of Matter' },
+                            { id: 'energy_g5', icon: '⚡', name: 'Energy Transformations' }
+                        ]
+                    },
+                    2: {
+                        math: [
+                            { id: 'fractions_g5', icon: '🍕', name: 'Fraction Operations' },
+                            { id: 'decimals_g5', icon: '🔢', name: 'Decimal Operations' },
+                            { id: 'percent_g5', icon: '💯', name: 'Percents' },
+                            { id: 'ratio_g5', icon: '⚖️', name: 'Ratios' },
+                            { id: 'volume_g5', icon: '📦', name: 'Volume' },
+                            { id: 'equations_g5', icon: '📝', name: 'Simple Equations' }
+                        ],
+                        reading: [
+                            { id: 'argument_g5', icon: '💭', name: 'Argument & Evidence' },
+                            { id: 'bias_g5', icon: '⚠️', name: 'Author\'s Purpose & Bias' },
+                            { id: 'media_g5', icon: '📺', name: 'Media Literacy' },
+                            { id: 'compare_g5', icon: '⚖️', name: 'Comparing Texts' }
+                        ],
+                        vocabulary: [
+                            { id: 'nuance_g5', icon: '🎨', name: 'Nuance' },
+                            { id: 'etymology_g5', icon: '📚', name: 'Etymology' },
+                            { id: 'collocations_g5', icon: '🔗', name: 'Collocations' },
+                            { id: 'onomatopoeia_g5', icon: '🔊', name: 'Onomatopoeia' }
+                        ],
+                        spelling: [
+                            { id: 'difficult_g5', icon: '🔥', name: 'Difficult Words' },
+                            { id: 'technical_g5', icon: '🔬', name: 'Technical Vocabulary' },
+                            { id: 'challenges_g5', icon: '🏆', name: 'Spelling Challenges' }
+                        ],
+                        grammar: [
+                            { id: 'punctuation_g5', icon: '❓', name: 'Advanced Punctuation' },
+                            { id: 'phrases_g5', icon: '📝', name: 'Phrases' },
+                            { id: 'research_g5', icon: '📚', name: 'Research Reports' },
+                            { id: 'argument_writing_g5', icon: '✍️', name: 'Argumentative Writing' }
+                        ],
+                        science: [
+                            { id: 'systems_g5', icon: '🌍', name: 'Human Systems' },
+                            { id: 'climate_g5', icon: '🌡️', name: 'Climate Change' },
+                            { id: 'forces_g5', icon: '⚡', name: 'Forces Acting on Structures' },
+                            { id: 'chemical_g5', icon: '🧪', name: 'Chemical Changes' }
+                        ]
+                    }
+                },
+                6: { // Grade 6
+                    1: {
+                        math: [
+                            { id: 'placevalue_g6', icon: '🎯', name: 'Large Numbers' },
+                            { id: 'prime_g6', icon: '🔢', name: 'Prime & Composite' },
+                            { id: 'integers_g6', icon: '➕➖', name: 'Integers' },
+                            { id: 'factors_g6', icon: '🔢', name: 'GCF & LCM' },
+                            { id: 'fractions_g6', icon: '🍕', name: 'Fraction Operations' },
+                            { id: 'decimals_g6', icon: '🔢', name: 'Decimal Operations' }
+                        ],
+                        reading: [
+                            { id: 'literature_g6', icon: '📖', name: 'Literature Analysis' },
+                            { id: 'rhetoric_g6', icon: '🎭', name: 'Rhetorical Devices' },
+                            { id: 'historical_g6', icon: '📜', name: 'Historical Texts' },
+                            { id: 'scientific_g6', icon: '🔬', name: 'Scientific Articles' }
+                        ],
+                        vocabulary: [
+                            { id: 'morphology_g6', icon: '🔬', name: 'Morphology' },
+                            { id: 'allusion_g6', icon: '📚', name: 'Allusions' },
+                            { id: 'irony_g6', icon: '🎭', name: 'Irony' },
+                            { id: 'symbolism_g6', icon: '🎭', name: 'Symbolism' }
+                        ],
+                        spelling: [
+                            { id: 'academic_g6', icon: '🎓', name: 'Academic Vocabulary' },
+                            { id: 'greek_g6', icon: '🏛️', name: 'Greek Derivations' },
+                            { id: 'latin_g6', icon: '🏛️', name: 'Latin Derivations' }
+                        ],
+                        grammar: [
+                            { id: 'conditional_g6', icon: '❓', name: 'Conditional Sentences' },
+                            { id: 'subordinate_g6', icon: '📝', name: 'Subordinate Clauses' },
+                            { id: 'expository_g6', icon: '✍️', name: 'Expository Writing' },
+                            { id: 'citation_g6', icon: '📚', name: 'Citations' }
+                        ],
+                        science: [
+                            { id: 'biodiversity_g6', icon: '🦋', name: 'Biodiversity' },
+                            { id: 'flight_g6', icon: '✈️', name: 'Flight' },
+                            { id: 'electricity_g6', icon: '⚡', name: 'Electricity' },
+                            { id: 'solar_g6', icon: '☀️', name: 'Solar System' }
+                        ]
+                    },
+                    2: {
+                        math: [
+                            { id: 'ratios_g6', icon: '⚖️', name: 'Ratios & Rates' },
+                            { id: 'percent_g6', icon: '💯', name: 'Percents' },
+                            { id: 'algebra_g6', icon: '🔤', name: 'Algebraic Expressions' },
+                            { id: 'equations_g6', icon: '📝', name: 'Equations' },
+                            { id: 'geometry_g6', icon: '📐', name: 'Geometry' },
+                            { id: 'statistics_g6', icon: '📊', name: 'Statistics' }
+                        ],
+                        reading: [
+                            { id: 'synthesis_g6', icon: '🔗', name: 'Synthesizing Sources' },
+                            { id: 'critique_g6', icon: '🔍', name: 'Critical Analysis' },
+                            { id: 'primary_g6', icon: '📜', name: 'Primary Sources' },
+                            { id: 'poetry_g6', icon: '🎭', name: 'Poetry Analysis' }
+                        ],
+                        vocabulary: [
+                            { id: 'dialect_g6', icon: '🗣️', name: 'Dialect & Register' },
+                            { id: 'jargon_g6', icon: '📚', name: 'Jargon & Terminology' },
+                            { id: 'conventions_g6', icon: '📝', name: 'Language Conventions' },
+                            { id: 'connotations_g6', icon: '💭', name: 'Connotations' }
+                        ],
+                        spelling: [
+                            { id: 'championship_g6', icon: '🏆', name: 'Championship Words' },
+                            { id: 'variants_g6', icon: '🔤', name: 'Spelling Variants' },
+                            { id: 'etymology_g6', icon: '📚', name: 'Word Origins' }
+                        ],
+                        grammar: [
+                            { id: 'parallel_g6', icon: '∥', name: 'Parallel Structure' },
+                            { id: 'cohesion_g6', icon: '🔗', name: 'Cohesion' },
+                            { id: 'narrative_g6', icon: '✍️', name: 'Narrative Techniques' },
+                            { id: 'presentation_g6', icon: '🎤', name: 'Presentations' }
+                        ],
+                        science: [
+                            { id: 'ecosystems_g6', icon: '🌍', name: 'Ecosystems' },
+                            { id: 'space_g6', icon: '🚀', name: 'Space Exploration' },
+                            { id: 'particles_g6', icon: '⚛️', name: 'Particle Theory' },
+                            { id: 'investigation_g6', icon: '🔬', name: 'Scientific Investigation' }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // ==================== STATE MANAGEMENT ====================
+        let state = {
+            grade: 2,
+            semester: 1,
+            subject: null,
+            topic: null,
+            currentQuestion: 0,
+            totalQuestions: 10,
+            sessionQuestions: [],
+            currentProblem: null,
+            hasAnswered: false,
+            selectedOption: null,
+            stats: {
+                total: 0, correct: 0, streak: 0, maxStreak: 0,
+                subjects: {}
+            }
+        };
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            loadData();
+            renderGradeSelector();
+            renderSemesterSelector();
+            renderSubjects();
+            updateBadges();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('torontoPrimaryPractice');
+            if (saved) {
+                const data = JSON.parse(saved);
+                state.stats = data.stats || state.stats;
+                state.grade = data.grade || 2;
+                state.semester = data.semester || 1;
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('torontoPrimaryPractice', JSON.stringify({
+                stats: state.stats, grade: state.grade, semester: state.semester
+            }));
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderGradeSelector() {
+            const container = document.getElementById('grade-selector');
+            container.innerHTML = '';
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'selector-btn' + (state.grade === i ? ' active' : '');
+                btn.textContent = 'Grade ' + i;
+                btn.onclick = () => selectGrade(i);
+                container.appendChild(btn);
+            }
+        }
+
+        function renderSemesterSelector() {
+            const container = document.getElementById('semester-selector');
+            container.innerHTML = '';
+            [1, 2].forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = 'selector-btn' + (state.semester === s ? ' active' : '');
+                btn.textContent = 'Semester ' + s;
+                btn.onclick = () => selectSemester(s);
+                container.appendChild(btn);
+            });
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('subject-grid');
+            container.innerHTML = '';
+            Object.entries(curriculum.subjects).forEach(([key, subj]) => {
+                const btn = document.createElement('button');
+                btn.className = 'subject-btn ' + subj.class;
+                btn.innerHTML = '<span class="subject-icon">' + subj.icon + '</span><span class="subject-name">' + subj.name + '</span>';
+                btn.onclick = () => selectSubject(key);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectGrade(grade) {
+            state.grade = grade;
+            renderGradeSelector();
+            updateBadges();
+            saveData();
+            showSubjectSelection();
+        }
+
+        function selectSemester(semester) {
+            state.semester = semester;
+            renderSemesterSelector();
+            updateBadges();
+            saveData();
+            showSubjectSelection();
+        }
+
+        function selectSubject(subject) {
+            state.subject = subject;
+            updateBadges();
+            showTopics();
+        }
+
+        function updateBadges() {
+            document.getElementById('grade-badge').textContent = 'Grade ' + state.grade;
+            document.getElementById('semester-badge').textContent = 'Semester ' + state.semester;
+            document.getElementById('subject-badge').textContent = state.subject ? curriculum.subjects[state.subject].name : 'Select Subject';
+            document.getElementById('subject-badge').style.display = state.subject ? 'inline-block' : 'none';
+        }
+
+        function showSubjectSelection() {
+            state.subject = null;
+            state.topic = null;
+            updateBadges();
+            document.getElementById('subject-section').style.display = 'block';
+            document.getElementById('topic-panel').classList.remove('active');
+            document.getElementById('practice-panel').classList.remove('active');
+            document.getElementById('summary-panel').classList.remove('active');
+        }
+
+        function showTopics() {
+            const topics = getTopics();
+            if (!topics || topics.length === 0) {
+                alert('No topics available for this selection.');
+                return;
+            }
+            
+            document.getElementById('subject-section').style.display = 'none';
+            document.getElementById('topic-panel').classList.add('active');
+            document.getElementById('topic-title').textContent = curriculum.subjects[state.subject].name + ' Topics';
+            
+            const grid = document.getElementById('topic-grid');
+            grid.innerHTML = '';
+            topics.forEach(topic => {
+                const btn = document.createElement('button');
+                btn.className = 'topic-btn';
+                btn.innerHTML = '<span class="topic-icon">' + topic.icon + '</span><span>' + topic.name + '</span>';
+                btn.onclick = () => selectTopic(topic.id);
+                grid.appendChild(btn);
+            });
+        }
+
+        function getTopics() {
+            try {
+                return curriculum.topics[state.grade][state.semester][state.subject] || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function selectTopic(topicId) {
+            state.topic = topicId;
+            state.currentQuestion = 0;
+            state.sessionQuestions = [];
+            state.hasAnswered = false;
+            
+            document.getElementById('topic-panel').classList.remove('active');
+            document.getElementById('practice-panel').classList.add('active');
+            generateQuestion();
+        }
+
+        function backToTopics() {
+            state.topic = null;
+            document.getElementById('practice-panel').classList.remove('active');
+            document.getElementById('summary-panel').classList.remove('active');
+            showTopics();
+        }
+
+        // ==================== QUESTION GENERATORS ====================
+        // (Due to length, I'll include a comprehensive set for Math and Reading with templates for other subjects)
+        
+        const questionGenerators = {
+            // ===== MATH GRADE 1 =====
+            counting1: () => {
+                const n = Math.floor(Math.random() * 40) + 5;
+                const type = Math.floor(Math.random() * 3);
+                if (type === 0) {
+                    return { question: 'What comes after ' + n + '?', answer: n + 1, explanation: n + ' + 1 = ' + (n + 1) };
+                } else if (type === 1) {
+                    return { question: 'What comes before ' + n + '?', answer: n - 1, explanation: n + ' - 1 = ' + (n - 1) };
+                } else {
+                    const count = Math.floor(Math.random() * 10) + 3;
+                    const visual = '🍎'.repeat(count);
+                    return { question: 'How many apples? ' + visual, answer: count, explanation: 'Count: ' + count + ' apples' };
+                }
+            },
+            numbers1: () => {
+                const n = Math.floor(Math.random() * 50) + 1;
+                const type = Math.floor(Math.random() * 2);
+                if (type === 0) {
+                    const words = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+                    return { question: 'What number is "' + words[n] + '"?', answer: n, explanation: words[n] + ' = ' + n };
+                } else {
+                    return { question: 'Write the number: ' + n, answer: n, explanation: 'The number is ' + n };
+                }
+            },
+            compare1: () => {
+                const n1 = Math.floor(Math.random() * 20) + 1;
+                const n2 = Math.floor(Math.random() * 20) + 1;
+                const type = Math.floor(Math.random() * 3);
+                if (type === 0) {
+                    return { question: 'Which is greater: ' + n1 + ' or ' + n2 + '?', answer: Math.max(n1, n2), explanation: Math.max(n1, n2) + ' is bigger' };
+                } else if (type === 1) {
+                    return { question: 'Which is less: ' + n1 + ' or ' + n2 + '?', answer: Math.min(n1, n2), explanation: Math.min(n1, n2) + ' is smaller' };
+                } else {
+                    const symbol = n1 > n2 ? '>' : n1 < n2 ? '<' : '=';
+                    return { question: n1 + ' ? ' + n2 + ' (Use >, <, or =)', answer: symbol, explanation: n1 + ' ' + symbol + ' ' + n2 };
+                }
+            },
+            shapes1: () => {
+                const shapes = [
+                    { name: 'circle', sides: 0, icon: '⭕' },
+                    { name: 'triangle', sides: 3, icon: '🔺' },
+                    { name: 'square', sides: 4, icon: '🟧' },
+                    { name: 'rectangle', sides: 4, icon: '🟦' }
+                ];
+                const s = shapes[Math.floor(Math.random() * shapes.length)];
+                if (Math.random() < 0.5) {
+                    return { question: s.icon + ' How many sides does a ' + s.name + ' have?', answer: s.sides, explanation: 'A ' + s.name + ' has ' + s.sides + ' sides' };
+                } else {
+                    return { question: 'What shape has ' + s.sides + ' sides?', answer: s.name, explanation: s.icon + ' = ' + s.name };
+                }
+            },
+            patterns1: () => {
+                const colors = ['🔴', '🔵', '🟢', '🟡'];
+                const patterns = [
+                    { seq: '🔴 🔵 🔴 🔵 🔴 ?', answer: '🔵', explanation: 'Pattern: red, blue repeats' },
+                    { seq: '🟢 🟡 🟢 🟡 🟢 ?', answer: '🟡', explanation: 'Pattern: green, yellow repeats' },
+                    { seq: '🔴 🔴 🔵 🔴 🔴 ?', answer: '🔵', explanation: 'Pattern: 2 reds, 1 blue' }
+                ];
+                const p = patterns[Math.floor(Math.random() * patterns.length)];
+                return { question: 'What comes next? ' + p.seq, answer: p.answer, explanation: p.explanation };
+            },
+            addition1: () => {
+                const a = Math.floor(Math.random() * 5) + 1;
+                const b = Math.floor(Math.random() * 5) + 1;
+                const sum = a + b;
+                const visual = '🍎'.repeat(a) + ' + ' + '🍎'.repeat(b);
+                return { question: a + ' + ' + b + ' = ?\n' + visual, answer: sum, explanation: a + ' + ' + b + ' = ' + sum };
+            },
+            
+            // ===== MATH GRADE 2 =====
+            counting_g2: () => {
+                const type = Math.floor(Math.random() * 4);
+                if (type === 0) {
+                    const n = Math.floor(Math.random() * 90) + 5;
+                    return { question: 'What comes after ' + n + '?', answer: n + 1, explanation: n + ' + 1 = ' + (n + 1) };
+                } else if (type === 1) {
+                    const start = Math.floor(Math.random() * 5) * 10 + 2;
+                    return { question: 'Count by 2s: ' + start + ', ' + (start+2) + ', ' + (start+4) + ', ?', answer: start + 6, explanation: 'Add 2 each time' };
+                } else if (type === 2) {
+                    const start = Math.floor(Math.random() * 10) * 5;
+                    return { question: 'Count by 5s: ' + start + ', ' + (start+5) + ', ' + (start+10) + ', ?', answer: start + 15, explanation: 'Add 5 each time' };
+                } else {
+                    const start = Math.floor(Math.random() * 8) * 10;
+                    return { question: 'Count by 10s: ' + start + ', ' + (start+10) + ', ' + (start+20) + ', ?', answer: start + 30, explanation: 'Add 10 each time' };
+                }
+            },
+            placevalue_g2: () => {
+                const type = Math.floor(Math.random() * 3);
+                if (type === 0) {
+                    const tens = Math.floor(Math.random() * 9) + 1;
+                    const ones = Math.floor(Math.random() * 10);
+                    return { question: tens + ' tens and ' + ones + ' ones = ?', answer: tens * 10 + ones, explanation: tens + '×10 + ' + ones + ' = ' + (tens * 10 + ones) };
+                } else if (type === 1) {
+                    const n = Math.floor(Math.random() * 90) + 10;
+                    return { question: 'How many tens in ' + n + '?', answer: Math.floor(n / 10), explanation: n + ' has ' + Math.floor(n/10) + ' tens' };
+                } else {
+                    const n = Math.floor(Math.random() * 90) + 10;
+                    return { question: 'What is the value of the digit ' + (n % 10) + ' in ' + n + '?', answer: n % 10, explanation: 'The ones digit is ' + (n % 10) };
+                }
+            },
+            addition_g2: () => {
+                const type = Math.floor(Math.random() * 3);
+                if (type === 0) {
+                    const a = Math.floor(Math.random() * 20) + 5;
+                    const b = Math.floor(Math.random() * 15) + 3;
+                    return { question: a + ' + ' + b + ' = ?', answer: a + b, explanation: a + ' + ' + b + ' = ' + (a + b) };
+                } else if (type === 1) {
+                    const a = Math.floor(Math.random() * 15) + 3;
+                    const b = Math.floor(Math.random() * 10) + 2;
+                    return { question: a + ' + __ = ' + (a + b), answer: b, explanation: 'Missing number: ' + b };
+                } else {
+                    const a = Math.floor(Math.random() * 8) + 2;
+                    const b = Math.floor(Math.random() * 8) + 2;
+                    const c = Math.floor(Math.random() * 8) + 2;
+                    return { question: a + ' + ' + b + ' + ' + c + ' = ?', answer: a + b + c, explanation: a + ' + ' + b + ' + ' + c + ' = ' + (a + b + c) };
+                }
+            },
+            subtraction_g2: () => {
+                const a = Math.floor(Math.random() * 30) + 15;
+                const b = Math.floor(Math.random() * Math.min(a - 1, 12)) + 3;
+                return { question: a + ' - ' + b + ' = ?', answer: a - b, explanation: a + ' - ' + b + ' = ' + (a - b) };
+            },
+            multiplication_g2: () => {
+                const tables = [2, 5, 10];
+                const table = tables[Math.floor(Math.random() * tables.length)];
+                const n = Math.floor(Math.random() * 10) + 1;
+                return { question: table + ' × ' + n + ' = ?', answer: table * n, explanation: table + ' × ' + n + ' = ' + (table * n) };
+            },
+            money_g2: () => {
+                const type = Math.floor(Math.random() * 3);
+                if (type === 0) {
+                    const t = Math.floor(Math.random() * 4);
+                    const l = Math.floor(Math.random() * 4);
+                    return { question: t + ' toonies + ' + l + ' loonies = ? dollars', answer: t * 2 + l, explanation: (t * 2) + ' + ' + l + ' = $' + (t * 2 + l) };
+                } else if (type === 1) {
+                    const q = Math.floor(Math.random() * 4) + 1;
+                    return { question: q + ' quarters = ? cents', answer: q * 25, explanation: q + ' × 25 = ' + (q * 25) + ' cents' };
+                } else {
+                    const amount = (Math.floor(Math.random() * 5) + 1) * 10;
+                    return { question: 'Make ' + amount + ' cents using dimes. How many dimes?', answer: amount / 10, explanation: amount + ' ÷ 10 = ' + (amount/10) + ' dimes' };
+                }
+            },
+            fractions_g2: () => {
+                const whole = (Math.floor(Math.random() * 4) + 2) * 2;
+                const type = Math.floor(Math.random() * 2);
+                if (type === 0) {
+                    return { question: 'What is half of ' + whole + '?', answer: whole / 2, explanation: whole + ' ÷ 2 = ' + (whole / 2) };
+                } else {
+                    return { question: 'What is 1/4 of ' + (whole * 2) + '?', answer: whole / 2, explanation: (whole * 2) + ' ÷ 4 = ' + (whole / 2) };
+                }
+            },
+            
+            // ===== MATH GRADE 3-6 =====
+            multiplication_g3: () => {
+                const a = Math.floor(Math.random() * 9) + 2;
+                const b = Math.floor(Math.random() * 9) + 2;
+                return { question: a + ' × ' + b + ' = ?', answer: a * b, explanation: a + ' × ' + b + ' = ' + (a * b) };
+            },
+            division_g3: () => {
+                const b = Math.floor(Math.random() * 8) + 2;
+                const q = Math.floor(Math.random() * 8) + 2;
+                const a = b * q;
+                return { question: a + ' ÷ ' + b + ' = ?', answer: q, explanation: a + ' ÷ ' + b + ' = ' + q };
+            },
+            fractions_g3: () => {
+                const type = Math.floor(Math.random() * 2);
+                if (type === 0) {
+                    const num = Math.floor(Math.random() * 4) + 1;
+                    const den = [2, 3, 4, 6, 8][Math.floor(Math.random() * 5)];
+                    const visual = '🟨'.repeat(num) + '⬜'.repeat(den - num);
+                    return { question: 'What fraction is shaded? ' + visual + '\n(' + num + ' out of ' + den + ')', answer: num + '/' + den, explanation: num + ' parts shaded out of ' + den };
+                } else {
+                    const den = [2, 4, 8][Math.floor(Math.random() * 3)];
+                    const n1 = Math.floor(Math.random() * (den - 1)) + 1;
+                    const n2 = Math.floor(Math.random() * (den - 1)) + 1;
+                    return { question: n1 + '/' + den + ' + ' + n2 + '/' + den + ' = ?/' + den, answer: n1 + n2, explanation: n1 + ' + ' + n2 + ' = ' + (n1 + n2) };
+                }
+            },
+            placevalue_g3: () => {
+                const n = Math.floor(Math.random() * 900) + 100;
+                const type = Math.floor(Math.random() * 3);
+                if (type === 0) {
+                    return { question: 'What is the value of ' + Math.floor(n/100) + ' in ' + n + '?', answer: Math.floor(n/100) * 100, explanation: 'Hundreds place: ' + Math.floor(n/100) * 100 };
+                } else if (type === 1) {
+                    return { question: 'Write in expanded form: ' + n, answer: Math.floor(n/100) + ' hundreds + ' + Math.floor((n%100)/10) + ' tens + ' + (n%10) + ' ones', explanation: n + ' = ' + Math.floor(n/100)*100 + ' + ' + Math.floor((n%100)/10)*10 + ' + ' + (n%10) };
+                } else {
+                    return { question: 'Round ' + n + ' to the nearest hundred', answer: Math.round(n / 100) * 100, explanation: n + ' rounds to ' + Math.round(n/100)*100 };
+                }
+            },
+            
+            // ===== READING =====
+            letters: () => {
+                const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                const letter = letters[Math.floor(Math.random() * letters.length)];
+                const type = Math.floor(Math.random() * 2);
+                if (type === 0) {
+                    return { question: 'What letter is this? ' + letter, answer: letter, explanation: 'This is the letter ' + letter };
+                } else {
+                    return { question: 'Find the uppercase letter for: ' + letter.toLowerCase(), answer: letter, explanation: 'Uppercase of ' + letter.toLowerCase() + ' is ' + letter };
+                }
+            },
+            sounds: () => {
+                const sounds = [
+                    { letter: 'A', sound: 'a', example: 'apple' },
+                    { letter: 'B', sound: 'b', example: 'ball' },
+                    { letter: 'C', sound: 'k', example: 'cat' },
+                    { letter: 'D', sound: 'd', example: 'dog' },
+                    { letter: 'S', sound: 's', example: 'sun' },
+                    { letter: 'M', sound: 'm', example: 'mom' }
+                ];
+                const s = sounds[Math.floor(Math.random() * sounds.length)];
+                return { 
+                    question: 'What sound does the letter ' + s.letter + ' make? (Hint: ' + s.example + ')',
+                    answer: s.sound,
+                    options: [s.sound, 'different sound'],
+                    explanation: s.letter + ' makes the "' + s.sound + '" sound like in "' + s.example + '"'
+                };
+            },
+            sight: () => {
+                const words = ['the', 'and', 'is', 'it', 'you', 'that', 'was', 'for', 'are', 'with', 'his', 'they', 'this', 'have', 'from'];
+                const word = words[Math.floor(Math.random() * words.length)];
+                return { question: 'Read this word: ' + word.toUpperCase(), answer: word, explanation: 'This word is "' + word + '"' };
+            },
+            rhyming: () => {
+                const pairs = [
+                    { word: 'cat', rhymes: ['hat', 'bat', 'rat', 'mat'], not: ['dog'] },
+                    { word: 'sun', rhymes: ['fun', 'run', 'bun'], not: ['moon'] },
+                    { word: 'tree', rhymes: ['bee', 'see', 'me'], not: ['car'] }
+                ];
+                const p = pairs[Math.floor(Math.random() * pairs.length)];
+                const rhyme = p.rhymes[Math.floor(Math.random() * p.rhymes.length)];
+                return { question: 'What rhymes with "' + p.word + '"?', answer: rhyme, options: [...p.rhymes.slice(0,2), p.not[0]], explanation: '"' + rhyme + '" rhymes with "' + p.word + '"' };
+            },
+            
+            // ===== VOCABULARY =====
+            colors: () => {
+                const colors = [
+                    { name: 'red', emoji: '🔴' },
+                    { name: 'blue', emoji: '🔵' },
+                    { name: 'green', emoji: '🟢' },
+                    { name: 'yellow', emoji: '🟡' },
+                    { name: 'orange', emoji: '🟠' },
+                    { name: 'purple', emoji: '🟣' }
+                ];
+                const c = colors[Math.floor(Math.random() * colors.length)];
+                return { question: c.emoji + ' What color is this?', answer: c.name, explanation: c.emoji + ' = ' + c.name };
+            },
+            animals: () => {
+                const animals = [
+                    { emoji: '🐕', name: 'dog' },
+                    { emoji: '🐈', name: 'cat' },
+                    { emoji: '🐦', name: 'bird' },
+                    { emoji: '🐟', name: 'fish' },
+                    { emoji: '🦁', name: 'lion' },
+                    { emoji: '🐘', name: 'elephant' }
+                ];
+                const a = animals[Math.floor(Math.random() * animals.length)];
+                return { question: a.emoji + ' What animal is this?', answer: a.name, explanation: a.emoji + ' = ' + a.name };
+            },
+            opposites: () => {
+                const pairs = [
+                    { word: 'hot', opposite: 'cold' },
+                    { word: 'big', opposite: 'small' },
+                    { word: 'fast', opposite: 'slow' },
+                    { word: 'up', opposite: 'down' },
+                    { word: 'happy', opposite: 'sad' },
+                    { word: 'day', opposite: 'night' }
+                ];
+                const p = pairs[Math.floor(Math.random() * pairs.length)];
+                return { question: 'What is the opposite of "' + p.word + '"?', answer: p.opposite, explanation: 'The opposite of ' + p.word + ' is ' + p.opposite };
+            },
+            synonyms_g2: () => {
+                const pairs = [
+                    { word: 'happy', synonym: 'glad' },
+                    { word: 'big', synonym: 'large' },
+                    { word: 'small', synonym: 'little' },
+                    { word: 'fast', synonym: 'quick' },
+                    { word: 'smart', synonym: 'clever' }
+                ];
+                const p = pairs[Math.floor(Math.random() * pairs.length)];
+                return { question: 'What is a synonym for "' + p.word + '"?', answer: p.synonym, explanation: '"' + p.word + '" and "' + p.synonym + '" have similar meanings' };
+            },
+            
+            // ===== SPELLING =====
+            cvc: () => {
+                const words = ['cat', 'dog', 'hat', 'sun', 'pen', 'big', 'red', 'run', 'sit', 'hot'];
+                const word = words[Math.floor(Math.random() * words.length)];
+                const letters = word.split('');
+                const missing = Math.floor(Math.random() * 3);
+                const display = letters.map((l, i) => i === missing ? '_' : l).join('');
+                return { question: 'Fill in the missing letter: ' + display, answer: letters[missing], explanation: display.replace('_', letters[missing]) + ' = ' + word };
+            },
+            
+            // ===== GRAMMAR =====
+            sentences1: () => {
+                const sentences = [
+                    { words: ['The', 'cat', 'sat.'], correct: 'The cat sat.' },
+                    { words: ['I', 'like', 'apples.'], correct: 'I like apples.' },
+                    { words: ['She', 'is', 'happy.'], correct: 'She is happy.' }
+                ];
+                const s = sentences[Math.floor(Math.random() * sentences.length)];
+                return { question: 'Put these words in order:\n' + s.words.join(' '), answer: s.correct, explanation: 'Correct sentence: ' + s.correct };
+            },
+            capitals: () => {
+                const sentences = [
+                    { wrong: 'my name is tom.', right: 'My' },
+                    { wrong: 'i like pizza.', right: 'I' },
+                    { wrong: 'the dog runs.', right: 'The' }
+                ];
+                const s = sentences[Math.floor(Math.random() * sentences.length)];
+                return { question: 'Which word needs a capital letter?\n"' + s.wrong + '"', answer: s.right.toLowerCase(), explanation: '"' + s.right + '" should start with a capital letter' };
+            },
+            nouns1: () => {
+                const words = [
+                    { word: 'dog', isNoun: true },
+                    { word: 'run', isNoun: false },
+                    { word: 'book', isNoun: true },
+                    { word: 'jump', isNoun: false },
+                    { word: 'table', isNoun: true },
+                    { word: 'happy', isNoun: false }
+                ];
+                const w = words[Math.floor(Math.random() * words.length)];
+                return { question: 'Is "' + w.word + '" a noun (naming word)?', answer: w.isNoun ? 'yes' : 'no', explanation: '"' + w.word + '" is ' + (w.isNoun ? 'a noun (names a person, place, or thing)' : 'not a noun') };
+            },
+            
+            // ===== SCIENCE =====
+            seasons: () => {
+                const seasons = [
+                    { name: 'spring', clues: 'flowers bloom, birds return', emoji: '🌸' },
+                    { name: 'summer', clues: 'hot days, swimming', emoji: '☀️' },
+                    { name: 'fall', clues: 'leaves change color, cool weather', emoji: '🍂' },
+                    { name: 'winter', clues: 'snow, cold, wear coats', emoji: '❄️' }
+                ];
+                const s = seasons[Math.floor(Math.random() * seasons.length)];
+                return { question: s.emoji + ' What season has ' + s.clues + '?', answer: s.name, explanation: s.emoji + ' ' + s.name + ': ' + s.clues };
+            },
+            weather: () => {
+                const types = [
+                    { emoji: '☀️', name: 'sunny' },
+                    { emoji: '🌧️', name: 'rainy' },
+                    { emoji: '☁️', name: 'cloudy' },
+                    { emoji: '❄️', name: 'snowy' },
+                    { emoji: '⛈️', name: 'stormy' }
+                ];
+                const t = types[Math.floor(Math.random() * types.length)];
+                return { question: t.emoji + ' What kind of weather is this?', answer: t.name, explanation: t.emoji + ' = ' + t.name };
+            },
+            living: () => {
+                const items = [
+                    { emoji: '🐕', name: 'dog', living: true },
+                    { emoji: '🪨', name: 'rock', living: false },
+                    { emoji: '🌸', name: 'flower', living: true },
+                    { emoji: '🚗', name: 'car', living: false },
+                    { emoji: '🐟', name: 'fish', living: true }
+                ];
+                const i = items[Math.floor(Math.random() * items.length)];
+                return { question: i.emoji + ' Is a ' + i.name + ' living or non-living?', answer: i.living ? 'living' : 'non-living', explanation: 'A ' + i.name + ' is ' + (i.living ? 'living (it grows and needs food/water)' : 'non-living') };
+            },
+            senses: () => {
+                const senses = [
+                    { sense: 'sight', organ: 'eyes', example: 'seeing colors' },
+                    { sense: 'hearing', organ: 'ears', example: 'listening to music' },
+                    { sense: 'touch', organ: 'skin', example: 'feeling soft fur' },
+                    { sense: 'taste', organ: 'tongue', example: 'tasting sweet candy' },
+                    { sense: 'smell', organ: 'nose', example: 'smelling flowers' }
+                ];
+                const s = senses[Math.floor(Math.random() * senses.length)];
+                const type = Math.floor(Math.random() * 2);
+                if (type === 0) {
+                    return { question: 'Which sense do you use for ' + s.example + '?', answer: s.sense, explanation: 'You use your ' + s.organ + ' for ' + s.sense };
+                } else {
+                    return { question: 'What body part do you use for ' + s.sense + '?', answer: s.organ, explanation: 'You use your ' + s.organ + ' for ' + s.sense };
+                }
+            }
+        };
+
+        // Generate questions for topics not explicitly defined
+        function generateDefaultQuestion(topicId, grade) {
+            // Default generators for topics not yet implemented
+            const defaults = {
+                math: () => {
+                    const a = Math.floor(Math.random() * 50 * grade) + 10;
+                    const b = Math.floor(Math.random() * 30 * grade) + 5;
+                    return { question: a + ' + ' + b + ' = ?', answer: a + b, explanation: a + ' + ' + b + ' = ' + (a + b) };
+                },
+                reading: () => {
+                    const passages = [
+                        { text: 'The cat sat on the mat. The mat was soft.', question: 'What sat on the mat?', answer: 'cat' },
+                        { text: 'Tom has a red ball. He plays with it.', question: 'What color is the ball?', answer: 'red' }
+                    ];
+                    const p = passages[Math.floor(Math.random() * passages.length)];
+                    return { question: p.text + '\n\n' + p.question, answer: p.answer, explanation: 'Answer found in the text' };
+                },
+                vocabulary: () => {
+                    const words = ['beautiful', 'important', 'different', 'wonderful', 'necessary'];
+                    const word = words[Math.floor(Math.random() * words.length)];
+                    return { question: 'Spell the word: ' + word, answer: word, explanation: 'Correct spelling: ' + word };
+                },
+                spelling: () => {
+                    const words = ['because', 'through', 'friend', 'people', 'again'];
+                    const word = words[Math.floor(Math.random() * words.length)];
+                    return { question: 'Spell this word correctly: (hint: ' + word.length + ' letters, starts with ' + word[0] + ')', answer: word, explanation: 'Correct spelling: ' + word };
+                },
+                grammar: () => {
+                    const questions = [
+                        { q: 'What goes at the end of a question?', a: '?' },
+                        { q: 'What goes at the end of a sentence?', a: '.' },
+                        { q: 'What is a naming word called?', a: 'noun' }
+                    ];
+                    const qa = questions[Math.floor(Math.random() * questions.length)];
+                    return { question: qa.q, answer: qa.a, explanation: qa.q + ' = ' + qa.a };
+                },
+                science: () => {
+                    const facts = [
+                        { q: 'What planet do we live on?', a: 'Earth' },
+                        { q: 'What gives us light during the day?', a: 'sun' },
+                        { q: 'What do plants need to grow?', a: 'water' },
+                        { q: 'How many legs does a spider have?', a: '8' }
+                    ];
+                    const f = facts[Math.floor(Math.random() * facts.length)];
+                    return { question: f.q, answer: f.a, explanation: f.q + ' Answer: ' + f.a };
+                }
+            };
+            return defaults[state.subject] ? defaults[state.subject]() : defaults.math();
+        }
+
+        // ==================== PRACTICE LOGIC ====================
+        function generateQuestion() {
+            const generator = questionGenerators[state.topic];
+            if (generator) {
+                state.currentProblem = generator();
+            } else {
+                state.currentProblem = generateDefaultQuestion(state.topic, state.grade);
+            }
+            
+            state.hasAnswered = false;
+            state.selectedOption = null;
+            
+            // Display question
+            document.getElementById('question-text').textContent = state.currentProblem.question;
+            document.getElementById('visual-aid').textContent = state.currentProblem.visual || '';
+            
+            // Setup answer area
+            const answerArea = document.getElementById('answer-area');
+            const optionsArea = document.getElementById('options-area');
+            
+            if (state.currentProblem.options) {
+                // Multiple choice
+                answerArea.innerHTML = '';
+                optionsArea.innerHTML = '';
+                state.currentProblem.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => selectOption(i, opt);
+                    optionsArea.appendChild(btn);
+                });
+                // Add correct answer to options if not present
+                if (!state.currentProblem.options.includes(state.currentProblem.answer)) {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = state.currentProblem.answer;
+                    btn.onclick = () => selectOption(state.currentProblem.options.length, state.currentProblem.answer);
+                    optionsArea.appendChild(btn);
+                }
+            } else {
+                // Text input
+                optionsArea.innerHTML = '';
+                answerArea.innerHTML = '<input type="text" class="answer-input" id="answer-input" placeholder="?" onkeypress="handleEnter(event)">';
+                document.getElementById('answer-input').focus();
+            }
+            
+            // Reset UI
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('explanation').style.display = 'none';
+            document.getElementById('submit-btn').textContent = 'Submit';
+            
+            // Update progress
+            const progress = (state.currentQuestion / state.totalQuestions) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = 'Question ' + (state.currentQuestion + 1) + ' of ' + state.totalQuestions;
+            
+            const encouragements = ["You've got this!", "Take your time!", "Think carefully!", "Good luck!", "You can do it!"];
+            document.getElementById('encouragement').textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+        }
+
+        function selectOption(index, value) {
+            state.selectedOption = value;
+            document.querySelectorAll('.option-btn').forEach((btn, i) => {
+                btn.classList.toggle('selected', i === index);
+            });
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') submitAndNext();
+        }
+
+        function submitAndNext() {
+            if (!state.hasAnswered) {
+                // Check answer
+                let userAnswer;
+                if (state.currentProblem.options) {
+                    if (!state.selectedOption) {
+                        alert('Please select an answer!');
+                        return;
+                    }
+                    userAnswer = state.selectedOption;
+                } else {
+                    const input = document.getElementById('answer-input');
+                    if (!input.value.trim()) {
+                        alert('Please enter an answer!');
+                        return;
+                    }
+                    userAnswer = input.value.trim().toLowerCase();
+                }
+                
+                const correctAnswer = state.currentProblem.answer.toString().toLowerCase();
+                const isCorrect = userAnswer.toString().toLowerCase() === correctAnswer;
+                
+                state.hasAnswered = true;
+                state.sessionQuestions.push({
+                    question: state.currentProblem.question,
+                    userAnswer: userAnswer,
+                    correctAnswer: state.currentProblem.answer,
+                    isCorrect: isCorrect,
+                    explanation: state.currentProblem.explanation
+                });
+                
+                // Update stats
+                state.stats.total++;
+                if (isCorrect) {
+                    state.stats.correct++;
+                    state.stats.streak++;
+                    state.stats.maxStreak = Math.max(state.stats.maxStreak, state.stats.streak);
+                } else {
+                    state.stats.streak = 0;
+                }
+                
+                const subjectKey = state.grade + '-' + state.semester + '-' + state.subject;
+                if (!state.stats.subjects[subjectKey]) state.stats.subjects[subjectKey] = { total: 0, correct: 0 };
+                state.stats.subjects[subjectKey].total++;
+                if (isCorrect) state.stats.subjects[subjectKey].correct++;
+                
+                saveData();
+                
+                // Show feedback
+                const feedback = document.getElementById('feedback');
+                feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+                feedback.style.display = 'block';
+                document.getElementById('feedback-icon').textContent = isCorrect ? '✓ Correct!' : '✗ Not quite';
+                document.getElementById('feedback-text').innerHTML = '<strong>Your answer:</strong> ' + userAnswer;
+                
+                if (!isCorrect) {
+                    document.getElementById('explanation').style.display = 'block';
+                    document.getElementById('explanation-text').textContent = state.currentProblem.explanation + '\n\nCorrect answer: ' + state.currentProblem.answer;
+                }
+                
+                // Highlight options for multiple choice
+                if (state.currentProblem.options) {
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        if (btn.textContent.toLowerCase() === correctAnswer) {
+                            btn.classList.add('correct');
+                        } else if (btn.classList.contains('selected')) {
+                            btn.classList.add('incorrect');
+                        }
+                    });
+                }
+                
+                document.getElementById('submit-btn').textContent = 'Next';
+                return;
+            }
+            
+            // Next question
+            state.currentQuestion++;
+            if (state.currentQuestion >= state.totalQuestions) {
+                showSummary();
+            } else {
+                generateQuestion();
+            }
+        }
+
+        function showHint() {
+            alert('Hint: ' + state.currentProblem.explanation);
+        }
+
+        function showSummary() {
+            document.getElementById('practice-panel').classList.remove('active');
+            document.getElementById('summary-panel').classList.add('active');
+            
+            const correct = state.sessionQuestions.filter(q => q.isCorrect).length;
+            document.getElementById('summary-score').textContent = 'You got ' + correct + ' out of ' + state.totalQuestions + ' correct! 🎉';
+            
+            let html = '';
+            state.sessionQuestions.forEach((q, i) => {
+                html += '<div class="summary-item ' + (q.isCorrect ? 'correct' : 'incorrect') + '">';
+                html += '<div class="summary-icon">' + (q.isCorrect ? '✓' : '✗') + '</div>';
+                html += '<div class="summary-question"><strong>Q' + (i+1) + ':</strong> ' + q.question.substring(0, 50) + '...<br>';
+                html += 'Your answer: ' + q.userAnswer;
+                if (!q.isCorrect) html += ' | Correct: ' + q.correctAnswer;
+                html += '</div></div>';
+            });
+            document.getElementById('summary-list').innerHTML = html;
+            
+            document.getElementById('retry-btn').style.display = correct < state.totalQuestions ? 'inline-block' : 'none';
+        }
+
+        function retryMistakes() {
+            const mistakes = state.sessionQuestions.filter(q => !q.isCorrect);
+            if (mistakes.length === 0) return;
+            
+            state.sessionQuestions = [];
+            state.currentQuestion = 0;
+            state.totalQuestions = mistakes.length;
+            
+            document.getElementById('summary-panel').classList.remove('active');
+            document.getElementById('practice-panel').classList.add('active');
+            generateQuestion();
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
